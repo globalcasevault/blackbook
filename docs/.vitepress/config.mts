@@ -21,12 +21,12 @@ function getArchiveSidebar() {
         link: `/${continent}/${country}/${file.replace('.md', '')}`
       }))
       if (fileItems.length > 0) {
-        countryItems.push({ text: `📍 ${country} (${fileItems.length})`, collapsed: false, items: fileItems })
+        countryItems.push({ text: `[ ${country} ] (${fileItems.length})`, collapsed: false, items: fileItems })
       }
     }
 
     if (countryItems.length > 0) {
-      sidebar.push({ text: `🌐 ${continent}`, collapsed: false, items: countryItems })
+      sidebar.push({ text: `// ${continent}`, collapsed: false, items: countryItems })
     }
   }
   return sidebar
@@ -40,7 +40,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: '機密檔案庫首頁', link: '/' },
-      { text: '亞洲重案', link: '/亞洲/台灣/2021-04-02-台鐵太魯閣號出軌事故' }
+      { text: '進入卷宗目錄', link: '/亞洲/韓國/2003-02-18-大邱地鐵縱火案' }
     ],
     sidebar: getArchiveSidebar(),
     search: { provider: 'local' },
