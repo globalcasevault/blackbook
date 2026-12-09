@@ -11,17 +11,45 @@ api_key = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key) if api_key else None
 
 SEARCH_QUERIES = [
+    # 1. 台灣（繁體中文）
     {"lang": "zh-TW", "gl": "TW", "ceid": "TW%3Azh-Hant", "q": "殺人 OR 命案 OR 分屍 OR 死刑 OR 火車出軌 OR 重大火災 OR 地震 罹難"},
+    # 2. 中國與港澳（簡體中文）
+    {"lang": "zh-CN", "gl": "CN", "ceid": "CN%3Azh-Hans", "q": "杀人案 OR 碎尸 OR 死刑 OR 重大火灾 OR 矿难 OR 地震 遇难 OR 坍塌"},
+    # 3. 美國與全球英語新聞（北美、大洋洲、國際通訊社）
     {"lang": "en-US", "gl": "US", "ceid": "US%3Aen", "q": "murder sentenced OR serial killer OR train derailment OR plane crash OR deadly fire OR earthquake deaths"},
+    # 4. 英國（歐洲英語區）
+    {"lang": "en-GB", "gl": "GB", "ceid": "GB%3Aen", "q": "murder sentenced OR serial killer OR train crash OR major fire OR disaster"},
+    # 5. 法國（西歐與法語非洲區）
+    {"lang": "fr", "gl": "FR", "ceid": "FR%3Afr", "q": "meurtre condamné OR tueur en série OR accident de train OR incendie mortel OR séisme"},
+    # 6. 德國（中歐德語區）
+    {"lang": "de", "gl": "DE", "ceid": "DE%3Ade", "q": "Mord verurteilt OR Serienmörder OR Zugunglück OR Großbrand OR Erdbeben Tote"},
+    # 7. 西班牙與拉丁美洲（西語區）
+    {"lang": "es", "gl": "ES", "ceid": "ES%3Aes", "q": "asesinato condenado OR asesino en serie OR accidente de tren OR incendio mortal OR terremoto muertos"},
+    # 8. 俄羅斯與東歐（俄語區）
+    {"lang": "ru", "gl": "RU", "ceid": "RU%3Aru", "q": "убийство приговор OR катастрофа OR пожар погибшие OR землетрясение"},
+    # 9. 中東與北非（阿拉伯語區）
+    {"lang": "ar", "gl": "EG", "ceid": "EG%3Aar", "q": "جريمة قتل OR حريق هائل OR زلزال قتلى OR حادث قطار"},
+    # 10. 巴西與葡語區（南美洲）
+    {"lang": "pt-BR", "gl": "BR", "ceid": "BR%3Apt-419", "q": "assassinato condenado OR tragédia OR incêndio mortes OR terremoto"},
+    # 11. 日本（日語）
     {"lang": "ja", "gl": "JP", "ceid": "JP%3Aja", "q": "殺人事件 OR 死刑判決 OR 脱線事故 OR 火災 死亡 OR 地震 死者"},
+    # 12. 韓國（韓語）
     {"lang": "ko", "gl": "KR", "ceid": "KR%3Ako", "q": "살인사건 OR 무기징역 OR 대형화재 OR 참사 OR 지진 사망"},
+    # 13. 印度與南亞（英語／印地語）
+    {"lang": "en-IN", "gl": "IN", "ceid": "IN%3Aen", "q": "murder sentenced OR train derailment OR fire deaths OR building collapse OR earthquake"},
+    # 14. 印尼與馬來語區（東南亞群島與地震火環帶）
+    {"lang": "id", "gl": "ID", "ceid": "ID%3Aid", "q": "pembunuhan divonis OR kecelakaan kereta OR kebakaran hebat OR gempa bumi tewas"},
+    # 15. 越南（中南半島）
+    {"lang": "vi", "gl": "VN", "ceid": "VN%3Avi", "q": "án mạng OR tử hình OR cháy lớn OR tai nạn thảm khốc"},
+    # 16. 泰國（東南亞）
+    {"lang": "th", "gl": "TH", "ceid": "TH%3Ath", "q": "ฆาตกรรม ประหารชีวิต OR ไฟไหม้ใหญ่ OR อุบัติเหตุใหญ่ OR แผ่นดินไหว"},
 ]
 
 SYSTEM_PROMPT = """
 你是「全球重大刑案與世紀災難檔案庫 (BLACKBOOK)」的首席研究員。
 請閱讀以下新聞，執行嚴格篩選與結構化整理：
 1. 【重大性過濾】必須是重大刑事案件（殺人、分屍、連環案、死刑/無期徒刑）或重大災難（火車/空難、大型火災、毀滅性地震天災）。一般小車禍或輕微犯罪請回傳 {"is_major": false}。
-2. 【地理分類】大洲僅限（亞洲、歐洲、北美洲、南美洲、非洲、大洋洲），國家使用繁體中文（如：台灣、日本、韓國、美國）。
+2. 【地理分類】大洲僅限（亞洲、歐洲、北美洲、南美洲、非洲、大洋洲），國家使用繁體中文（如：台灣、中國、日本、韓國、美國、英國、法國、德國、俄羅斯、巴西、埃及、印度、印尼、越南、泰國）。
 3. 【嚴禁捏造】全數使用繁體中文，新聞未提及的細節（如家庭背景或動機）請填「尚無公開資料」，嚴禁腦補。
 
 請嚴格回傳純 JSON（不要有 ```json 標記）：
@@ -141,7 +169,7 @@ def run():
             print(f"RSS 讀取略過：{e}")
             continue
 
-        for entry in feed.entries[:4]:
+        for entry in feed.entries[:2]:
             prompt_input = f"標題：{entry.title}\n發布時間：{entry.get('published', '')}\n網址：{entry.link}\n摘要：{entry.get('summary', '')}"
             try:
                 res = client.models.generate_content(
