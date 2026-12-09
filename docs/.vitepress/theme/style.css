@@ -10,7 +10,7 @@
   --tape-height: 28px;
 }
 
-/* 1. 頂部黃黑斜紋警戒封鎖線（無 Emoji 純文字版） */
+/* 1. 頂部黃黑斜紋警戒封鎖線 */
 body::before {
   content: "[!] CRIME SCENE - DO NOT CROSS // 機密檔案室 // RESTRICTED ARCHIVE // CRIME SCENE - DO NOT CROSS [!]";
   display: flex;
@@ -29,15 +29,46 @@ body::before {
   left: 0;
   z-index: 9999;
   border-bottom: 2px solid #facc15;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
-/* 2. 關鍵修復：把導覽列與側邊欄往下推，完全不被警戒線擋住 */
+/* 2. 底部黃黑斜紋警戒封鎖線 */
+body::after {
+  content: "[!] EVIDENCE ARCHIVE // BLACKBOOK GLOBAL DATABASE // DO NOT CROSS [!]";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--tape-height);
+  background: repeating-linear-gradient(45deg, #facc15, #facc15 16px, #111111 16px, #111111 32px);
+  color: #ffffff;
+  text-shadow: 1px 1px 2px #000, -1px -1px 2px #000, 1px -1px 2px #000, -1px 1px 2px #000;
+  font-weight: 900;
+  font-size: 11px;
+  letter-spacing: 2px;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 9999;
+  border-top: 2px solid #facc15;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* 3. 電腦與手機導覽列、側邊欄、內容區上下留白適配 */
 .VPNav { top: var(--tape-height) !important; }
-.VPSidebar { top: calc(var(--vp-nav-height) + var(--tape-height)) !important; }
-.VPContent { padding-top: calc(var(--vp-nav-height) + var(--tape-height)) !important; }
+.VPSidebar {
+  top: calc(var(--vp-nav-height) + var(--tape-height)) !important;
+  padding-bottom: calc(var(--tape-height) + 24px) !important;
+}
+.VPContent {
+  padding-top: calc(var(--vp-nav-height) + var(--tape-height)) !important;
+  padding-bottom: calc(var(--tape-height) + 32px) !important;
+}
 .VPLocalNav { top: var(--tape-height) !important; }
 
-/* 3. 極致黑皮書（BLACKBOOK）機密卷宗質感 */
+/* 4. 極致黑皮書（BLACKBOOK）機密卷宗質感 */
 .VPHero .name {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   letter-spacing: 6px;
@@ -90,11 +121,21 @@ body::before {
   pointer-events: none;
 }
 
+/* 卷宗內歷史檔案照片：黑白高對比證物框效果 */
+.vp-doc img {
+  border: 2px solid #3f3f46;
+  padding: 4px;
+  background: #141418;
+  filter: grayscale(35%) contrast(108%);
+  max-height: 360px;
+  margin: 12px 0;
+}
+
 .vp-doc h1 {
   border-left: 6px solid #facc15;
   padding: 10px 16px;
   background: linear-gradient(90deg, rgba(250, 204, 21, 0.14) 0%, rgba(9, 9, 11, 0) 100%);
-  margin-top: 12px;
+  margin-top: 16px;
 }
 
 .vp-doc h2 {
@@ -110,11 +151,11 @@ body::before {
   padding: 12px 16px;
 }
 
-/* 4. 右下角 TOP ^ 警戒按鈕 */
+/* 5. 右下角 TOP ^ 警戒按鈕 */
 #back-to-top-btn {
   position: fixed;
-  bottom: 28px;
-  right: 28px;
+  bottom: calc(var(--tape-height) + 16px);
+  right: 20px;
   z-index: 9990;
   background: #facc15;
   color: #09090b;
@@ -122,14 +163,27 @@ body::before {
   outline: 2px solid #facc15;
   font-family: monospace;
   font-weight: 900;
-  font-size: 14px;
-  padding: 10px 14px;
+  font-size: 13px;
+  padding: 8px 12px;
   cursor: pointer;
   display: none;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
 }
 #back-to-top-btn:hover {
   background: #fde047;
+}
+
+/* 6. 手機版專屬響應式微調 */
+@media (max-width: 768px) {
+  :root { --tape-height: 24px; }
+  body::before, body::after { font-size: 10px; letter-spacing: 1px; }
+  .VPHero .name { letter-spacing: 2px; font-size: 32px !important; }
+  .vp-doc { padding: 36px 16px 20px; border-left: none; border-right: none; }
+  .vp-doc::after { top: 8px; right: 12px; font-size: 9px; padding: 1px 6px; }
+  .vp-doc h1 { font-size: 22px !important; padding: 8px 12px; }
+  #back-to-top-btn { bottom: calc(var(--tape-height) + 12px); right: 14px; padding: 7px 10px; font-size: 12px; }
+  .age-gate-content { padding: 24px 16px; }
+  .age-stamp { font-size: 18px; }
 }
 
 /* 18禁進入前確認彈窗樣式 */
