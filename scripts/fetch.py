@@ -3,6 +3,7 @@ import re
 import json
 import time
 import urllib.parse
+import urllib.request
 import feedparser
 from google import genai
 
@@ -130,9 +131,16 @@ def run():
         return
 
     for item in SEARCH_QUERIES:
-        encoded_q = urllib.parse.quote(item["q"])
-        rss_url = f"https://google.com{encoded_q}&hl={item['lang']}&gl={item['gl']}&ceid={item['ceid']}"
-        feed = feedparser.parse(rss_url)
+        try:
+            encoded_q = urllib.parse.quote(item["q"])
+            rss_url = f"https://google.com{encoded_q}&hl={item['lang']}&gl={item['gl']}&ceid={item['ceid']}"
+            req = urllib.request.Request(rss_url, headers={"User-Agent": "Mozilla/5.0"})
+            xml_data = urllib.request.urlopen(req, timeout=15).read()
+            feed = feedparser.parse(xml_data)
+        except Exception as e:
+            print(f"RSS 讀取略過：{e}")
+            continue
+
         for entry in feed.entries[:4]:
             prompt_input = f"標題：{entry.title}\n發布時間：{entry.get('published', '')}\n網址：{entry.link}\n摘要：{entry.get('summary', '')}"
             try:
@@ -152,7 +160,7 @@ def run():
                             f.write(data["markdown_content"])
                         print(f"✅ 已歸檔：{fpath}")
             except Exception as e:
-                print(f"略過：{e}")
+                print(f"AI 解析略過：{e}")
             time.sleep(5)
 
 if __name__ == "__main__":
