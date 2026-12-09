@@ -1,0 +1,113 @@
+:root {
+  --vp-c-bg: #09090b;
+  --vp-c-bg-alt: #111114;
+  --vp-c-bg-soft: #18181c;
+  --vp-c-text-1: #f4f4f5;
+  --vp-c-text-2: #a1a1aa;
+  --vp-c-brand-1: #facc15;
+  --vp-c-brand-2: #eab308;
+  --vp-c-brand-3: #ca8a04;
+}
+
+/* 頂部黃黑斜紋警戒封鎖線 */
+body::before {
+  content: "⚠ CRIME SCENE - DO NOT CROSS ⚠ 機密檔案室 ⚠ RESTRICTED ARCHIVE ⚠ CRIME SCENE - DO NOT CROSS ⚠";
+  display: block;
+  width: 100%;
+  background: repeating-linear-gradient(-45deg, #facc15, #facc15 16px, #111111 16px, #111111 32px);
+  color: #ffffff;
+  text-shadow: 1px 1px 2px #000, -1px -1px 2px #000, 1px -1px 2px #000, -1px 1px 2px #000;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-align: center;
+  padding: 5px 0;
+  position: sticky;
+  top: 0;
+  z-index: 9998;
+  border-bottom: 2px solid #facc15;
+}
+
+.vp-doc h1 {
+  border-left: 6px solid #facc15;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.15) 0%, rgba(9, 9, 11, 0) 100%);
+}
+
+.vp-doc blockquote {
+  border-left: 4px solid #ef4444;
+  background-color: #141418;
+  color: #e4e4e7;
+  padding: 12px 16px;
+}
+
+/* 18禁進入前確認彈窗樣式 */
+#age-gate-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 5, 7, 0.96);
+  backdrop-filter: blur(8px);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.age-gate-box {
+  max-width: 520px;
+  width: 100%;
+  background: #121215;
+  border: 2px solid #facc15;
+  box-shadow: 0 0 40px rgba(250, 204, 21, 0.2);
+  overflow: hidden;
+  text-align: center;
+}
+
+.age-gate-tape {
+  height: 18px;
+  background: repeating-linear-gradient(-45deg, #facc15, #facc15 14px, #111 14px, #111 28px);
+}
+
+.age-gate-content {
+  padding: 32px 24px;
+}
+
+.age-stamp {
+  display: inline-block;
+  border: 3px solid #ef4444;
+  color: #ef4444;
+  font-weight: 900;
+  font-size: 22px;
+  padding: 4px 16px;
+  letter-spacing: 3px;
+  transform: rotate(-2deg);
+  margin-bottom: 16px;
+}
+
+.age-gate-btns {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+.btn-enter {
+  background: #facc15;
+  color: #000;
+  font-weight: 800;
+  padding: 12px 24px;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.btn-leave {
+  background: #27272a;
+  color: #a1a1aa;
+  padding: 12px 20px;
+  border: 1px solid #3f3f46;
+  cursor: pointer;
+  font-size: 14px;
+}
