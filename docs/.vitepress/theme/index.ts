@@ -5,22 +5,25 @@ export default {
   extends: DefaultTheme,
   enhanceApp() {
     if (typeof window !== 'undefined') {
-      window.addEventListener('DOMContentLoaded', () => {
-        const topBtn = document.createElement('button')
-        topBtn.id = 'back-to-top-btn'
-        topBtn.innerHTML = 'TOP ^'
-        topBtn.title = '回到卷宗頂部'
-        document.body.appendChild(topBtn)
+      const initBlackbookUI = () => {
+        if (!document.getElementById('back-to-top-btn')) {
+          const topBtn = document.createElement('button')
+          topBtn.id = 'back-to-top-btn'
+          topBtn.innerHTML = 'TOP ^'
+          topBtn.title = '回到卷宗頂部'
+          document.body.appendChild(topBtn)
 
-        window.addEventListener('scroll', () => {
-          topBtn.style.display = window.scrollY > 250 ? 'block' : 'none'
-        })
+          window.addEventListener('scroll', () => {
+            topBtn.style.display = window.scrollY > 250 ? 'block' : 'none'
+          })
 
-        topBtn.addEventListener('click', () => {
-          window.scrollTo({ top: 0, behavior: 'smooth' })
-        })
+          topBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          })
+        }
 
-        if (localStorage.getItem('blackbook_age_verified') === 'true') return
+        if (sessionStorage.getItem('blackbook_age_verified') === 'true') return
+        if (document.getElementById('age-gate-overlay')) return
 
         const overlay = document.createElement('div')
         overlay.id = 'age-gate-overlay'
@@ -45,14 +48,20 @@ export default {
         document.body.appendChild(overlay)
 
         document.getElementById('btn-confirm-18')?.addEventListener('click', () => {
-          localStorage.setItem('blackbook_age_verified', 'true')
+          sessionStorage.setItem('blackbook_age_verified', 'true')
           overlay.remove()
         })
 
         document.getElementById('btn-exit-18')?.addEventListener('click', () => {
           window.location.href = 'https://google.com'
         })
-      })
+      }
+
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', initBlackbookUI)
+      } else {
+        initBlackbookUI()
+      }
     }
   }
 }
