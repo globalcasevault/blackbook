@@ -10,10 +10,10 @@ api_key = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key) if api_key else None
 
 SEARCH_QUERIES = [
-    {"lang": "zh-TW", "gl": "TW", "q": "殺人 OR 命案 OR 分屍 OR 死刑 OR 火車出軌 OR 重大火災 OR 地震 罹難"},
-    {"lang": "en-US", "gl": "US", "q": "murder sentenced OR serial killer OR train derailment OR plane crash OR deadly fire OR earthquake deaths"},
-    {"lang": "ja", "gl": "JP", "q": "殺人事件 OR 死刑判決 OR 脱線事故 OR 火災 死亡 OR 地震 死者"},
-    {"lang": "ko", "gl": "KR", "q": "살인사건 OR 무기징역 OR 대형화재 OR 참사 OR 지진 사망"},
+    {"lang": "zh-TW", "gl": "TW", "ceid": "TW%3Azh-Hant", "q": "殺人 OR 命案 OR 分屍 OR 死刑 OR 火車出軌 OR 重大火災 OR 地震 罹難"},
+    {"lang": "en-US", "gl": "US", "ceid": "US%3Aen", "q": "murder sentenced OR serial killer OR train derailment OR plane crash OR deadly fire OR earthquake deaths"},
+    {"lang": "ja", "gl": "JP", "ceid": "JP%3Aja", "q": "殺人事件 OR 死刑判決 OR 脱線事故 OR 火災 死亡 OR 地震 死者"},
+    {"lang": "ko", "gl": "KR", "ceid": "KR%3Ako", "q": "살인사건 OR 무기징역 OR 대형화재 OR 참사 OR 지진 사망"},
 ]
 
 SYSTEM_PROMPT = """
@@ -131,7 +131,7 @@ def run():
 
     for item in SEARCH_QUERIES:
         encoded_q = urllib.parse.quote(item["q"])
-        rss_url = f"https://google.com{encoded_q}&hl={item['lang']}&gl={item['gl']}&ceid={item['gl']}:{item['lang']}"
+        rss_url = f"https://google.com{encoded_q}&hl={item['lang']}&gl={item['gl']}&ceid={item['ceid']}"
         feed = feedparser.parse(rss_url)
         for entry in feed.entries[:4]:
             prompt_input = f"標題：{entry.title}\n發布時間：{entry.get('published', '')}\n網址：{entry.link}\n摘要：{entry.get('summary', '')}"
