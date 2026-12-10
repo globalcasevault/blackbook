@@ -6,9 +6,9 @@ hero:
   text: "全球重大事件與世紀災難檔案庫"
   tagline: "CLASSIFIED ARCHIVE // 每日全自動收錄、翻譯並歸檔全球真實重案、懸案、重大火災與毀滅性天災紀實"
   actions:
-    - theme: brand
-      text: ">> 打開檔案櫃（調閱首份卷宗）"
-      link: /亞洲/韓國/2003-02-18-大邱地鐵縱火案
+        - theme: brand
+      text: ">> 打開檔案櫃（選擇七大洲）"
+      link: /continents
     - theme: alt
       text: ">> 調閱台灣重大災難檔案"
       link: /亞洲/台灣/2021-04-02-台鐵太魯閣號出軌事故
