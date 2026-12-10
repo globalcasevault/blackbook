@@ -33,10 +33,10 @@ SEARCH_QUERIES = [
 SYSTEM_PROMPT = """
 你是「全球重大刑案與世紀災難檔案庫 (BLACKBOOK)」的首席紀實作家，擅長以冷靜、深沉、抽絲剝繭的敘事風格（類似《X調查》或真實犯罪長篇紀錄片）撰寫深度調查報告。
 
-請閱讀以下新聞與內文，執行篩選與長篇深度整理：
-1. 【收錄標準】只要新聞屬於真實刑事案件（殺人、分屍、綁架、縱火、連環犯案、死刑或重刑判決）或造成人員傷亡的重大災難（交通失事、工廠或建築大火、氣爆、地震、海嘯、洪水），請一律設為 "is_major": true。僅排除娛樂八卦、體育賽事、財經股市或無傷亡的輕微擦撞。
+請閱讀以下資料，執行篩選與長篇深度整理：
+1. 【收錄標準】只要屬於真實刑事案件（殺人、分屍、綁架、縱火、連環犯案、死刑或重刑判決）或造成人員傷亡的重大災難（交通失事、工廠或建築大火、氣爆、地震、海嘯、洪水），請一律設為 "is_major": true。僅排除娛樂八卦、體育賽事、財經股市或無傷亡的輕微擦撞。
 2. 【地理分類】大洲僅限七大洲（亞洲、歐洲、北美洲、南美洲、非洲、大洋洲、南極洲），國家使用繁體中文（如：台灣、中國、日本、韓國、美國、英國、法國、德國、俄羅斯、巴西、埃及、印度、印尼、越南、泰國、澳洲）。
-3. 【深度擴寫與嚴禁捏造】全數使用繁體中文。請充分運用新聞中的所有細節，以流暢且具臨場感的長篇敘事筆法鋪陳（目標 2500 至 4000 字），將時間軸、現場環境、調查轉折與人物心理完整展開；但新聞未提及的機密細節（如未公開之家庭背景或動機）一律標註「尚無公開資料」，嚴禁虛構不存在的人名、時間或證據。
+3. 【深度擴寫與嚴禁捏造】全數使用繁體中文。請充分運用資料中的所有細節，以流暢且具臨場感的長篇敘事筆法鋪陳（目標 2500 至 4000 字），將時間軸、現場環境、調查轉折與人物心理完整展開；但資料未提及的機密細節一律標註「尚無公開資料」，嚴禁虛構不存在的人名、時間或證據。
 
 請嚴格回傳純 JSON（不要有 ```json 標記）：
 {
@@ -66,10 +66,10 @@ markdown_content 格式規範：
 （詳細描寫警方如何鎖定線索、鑑識科學突破、審訊攻防，或救難隊在現場面臨的困境、黑盒子與事故鑑定過程）
 
 ## 4. 犯案動機 ／ 致災成因與社會剖析
-（從犯罪心理學、人際糾葛、制度失靈或自然環境等面向，深入探討悲劇發生的深層結構與直接成因）
+（從犯罪心理學、人際糾葛、制度失靈或自然環境等面向，深入探討悲劇為何發生）
 
 ## 5. 司法審判、傷亡統計與歷史餘波
-* **司法結果與現況：** （完整列出起訴罪名、法庭攻防、最終判刑結果、是否已執行死刑；若為災難則詳列確切傷亡人數、究責判決與法規改革）
+* **司法結果與現況：** （完整列出起訴罪名、法庭攻防、最終刑度、是否已執行死刑；若為災難則詳列確切傷亡人數、究責判決與法規改革）
 * **時代啟示與制度檢討：** （事件對當地法律、安全規範或社會集體記憶造成的長遠影響）
 
 ## 6. 原始新聞來源
@@ -93,11 +93,46 @@ def fetch_article_text(url, fallback_summary):
     except Exception:
         return fallback_summary
 
+def upgrade_short_articles():
+    upgraded = 0
+    for root, _, files in os.walk("docs"):
+        if root.count(os.sep) < 2:
+            continue
+        for fname in files:
+            if not fname.endswith(".md") or fname == "index.md":
+                continue
+            fpath = os.path.join(root, fname)
+            with open(fpath, "r", encoding="utf-8") as f:
+                content = f.read()
+            if len(content) < 1500 and upgraded < 3:
+                try:
+                    prompt = (
+                        "請將以下既有事件檔案擴寫為 2500 至 4000 字的《X調查》式長篇深度調查報告，"
+                        "務必完整保留原有的圖片語法（![...](...)）與真實時間軸細節，嚴禁捏造：\n\n"
+                        f"{content}"
+                    )
+                    res = client.models.generate_content(
+                        model="gemini-2.5-flash",
+                        contents=[SYSTEM_PROMPT, prompt],
+                    )
+                    raw = re.sub(r"^```json\s*|\s*```$", "", res.text.strip())
+                    data = json.loads(raw)
+                    if data.get("markdown_content"):
+                        with open(fpath, "w", encoding="utf-8") as f:
+                            f.write(data["markdown_content"])
+                        print(f"[UPGRADE] 已自動擴寫舊檔：{fpath}")
+                        upgraded += 1
+                        time.sleep(5)
+                except Exception as e:
+                    print(f"[SKIP] 舊檔擴寫略過：{e}")
+
 def run():
     seed_initial_cases()
     if not client:
-        print("未偵測到 GEMINI_API_KEY，僅建立初始檔案。")
+        print("未偵測到 GEMINI_API_KEY，僅更新七大洲目錄首頁。")
         return
+
+    upgrade_short_articles()
 
     for item in SEARCH_QUERIES:
         try:
@@ -139,6 +174,8 @@ def run():
             except Exception as e:
                 print(f"[SKIP] AI 解析略過：{e}")
             time.sleep(5)
+
+    seed_initial_cases()
 
 if __name__ == "__main__":
     run()
