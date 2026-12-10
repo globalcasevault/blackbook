@@ -3,19 +3,31 @@ import fs from 'fs'
 import path from 'path'
 
 function getArchiveSidebar() {
-  const continents = ['亞洲', '歐洲', '北美洲', '南美洲', '非洲', '大洋洲']
+  const continents = ['亞洲', '歐洲', '北美洲', '南美洲', '非洲', '大洋洲', '南極洲']
   const docsDir = path.resolve(__dirname, '..')
-  const sidebar: any[] = []
+  const sidebar: any[] = [
+    {
+      text: '🌐 全球檔案櫃總覽',
+      items: [
+        { text: '七大洲卷宗入口', link: '/continents' }
+      ]
+    }
+  ]
 
   for (const continent of continents) {
     const cPath = path.join(docsDir, continent)
     if (!fs.existsSync(cPath)) continue
     const countries = fs.readdirSync(cPath).filter(f => fs.statSync(path.join(cPath, f)).isDirectory())
-    const countryItems: any[] = []
+    const countryItems: any[] = [
+      { text: `${continent}區域總覽`, link: `/${continent}/` }
+    ]
 
     for (const country of countries) {
       const countryPath = path.join(cPath, country)
-      const files = fs.readdirSync(countryPath).filter(f => f.endsWith('.md')).sort().reverse()
+      const files = fs.readdirSync(countryPath)
+        .filter(f => f.endsWith('.md') && f !== 'index.md')
+        .sort()
+        .reverse()
       const fileItems = files.map(file => ({
         text: file.replace('.md', ''),
         link: `/${continent}/${country}/${file.replace('.md', '')}`
@@ -25,9 +37,7 @@ function getArchiveSidebar() {
       }
     }
 
-    if (countryItems.length > 0) {
-      sidebar.push({ text: `// ${continent}`, collapsed: false, items: countryItems })
-    }
+    sidebar.push({ text: `// ${continent}`, collapsed: false, items: countryItems })
   }
   return sidebar
 }
@@ -40,7 +50,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: '機密檔案庫首頁', link: '/' },
-      { text: '進入卷宗目錄', link: '/亞洲/韓國/2003-02-18-大邱地鐵縱火案' }
+      { text: '進入卷宗目錄（七大洲）', link: '/continents' }
     ],
     sidebar: getArchiveSidebar(),
     search: { provider: 'local' },
